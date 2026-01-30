@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rifa dos 3.500 meticais - Sua Rifa em Nampula</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            background-color: #f0f0f0; 
+            margin: 0; 
+            padding: 20px; 
+            text-align: center; 
+        }
+        header { 
+            background-color: #007bff; 
+            color: white; 
+            padding: 20px; 
+        }
+        #contador { 
+            font-size: 24px; 
+            margin: 20px 0; 
+        }
+        .numeros { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); 
+            gap: 5px; 
+            max-width: 600px; 
+            margin: 0 auto; 
+        }
+        .numero { 
+            background-color: #ddd; 
+            padding: 10px; 
+            cursor: pointer; 
+            font-size: 14px; 
+            border-radius: 5px; 
+        }
+        .vendido { 
+            background-color: #ff0000; 
+            color: white; 
+            cursor: not-allowed; 
+        }
+        .disponivel:hover { 
+            background-color: #00ff00; 
+        }
+        form { 
+            margin: 20px auto; 
+            padding: 25px; 
+            background: white; 
+            border: 1px solid #ccc; 
+            max-width: 400px; 
+            border-radius: 10px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        input { 
+            width: 100%; 
+            padding: 12px; 
+            margin: 12px 0; 
+            box-sizing: border-box; 
+            border: 1px solid #ddd; 
+            border-radius: 5px;
+        }
+        button.whatsapp-btn { 
+            background-color: #25D366; 
+            color: white; 
+            padding: 15px; 
+            border: none; 
+            cursor: pointer; 
+            width: 100%; 
+            font-size: 18px; 
+            font-weight: bold; 
+            border-radius: 8px; 
+            margin-top: 20px;
+        }
+        button.whatsapp-btn:hover { 
+            background-color: #128C7E; 
+        }
+        .pagamento-info { 
+            background: #fff3cd; 
+            padding: 15px; 
+            margin: 20px auto; 
+            max-width: 400px; 
+            border-radius: 10px; 
+            font-weight: bold;
+        }
+        .emola-numero { 
+            font-size: 28px; 
+            color: #007bff; 
+            margin: 10px 0;
+        }
+        img.prêmio {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 10px auto;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Rifa dos 3.500 meticais</h1>
+        <p>Prêmio: 3.500 meticais! Valor por número: 50 meticais</p>
+        <img src="https://i.imgur.com/6tfS07T.jpeg" alt="Prêmio da Rifa - 3.500 meticais" class="prêmio">
+    </header>
+
+    <div id="contador">Sorteio em: <span id="tempo"></span></div>
+
+    <h2>Escolha seu número (vermelhos estão vendidos):</h2>
+    <div class="numeros" id="grade-numeros"></div>
+
+    <div class="pagamento-info">
+        <p>Faça o pagamento de 50 meticais via eMola para:</p>
+        <div class="emola-numero">865723901</div>
+        <p>Depois envie o comprovante clicando no botão abaixo (após escolher o número):</p>
+    </div>
+
+    <form id="form-compra" style="display:none;">
+        <h3>Comprar Número <span id="num-selecionado"></span></h3>
+        <input type="text" id="nome" placeholder="Seu Nome Completo" required>
+        <input type="text" id="whatsapp" placeholder="Seu Número de WhatsApp" required>
+
+        <button type="button" class="whatsapp-btn" onclick="enviarComprovante()">Enviar Comprovante no WhatsApp</button>
+    </form>
+
+    <script>
+        // Contador regressivo
+        function atualizarContador() {
+            const dataSorteio = new Date("2026-02-07T14:00:00");
+            const agora = new Date();
+            const diff = dataSorteio - agora;
+            if (diff > 0) {
+                const dias = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const horas = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutos = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const segundos = Math.floor((diff % (1000 * 60)) / 1000);
+                document.getElementById('tempo').innerText = `${dias}d ${horas}h ${minutos}m ${segundos}s`;
+            } else {
+                document.getElementById('tempo').innerText = "Sorteio realizado!";
+            }
+        }
+        setInterval(atualizarContador, 1000);
+
+        // Lista de números VENDIDOS
+        const numerosVendidos = [];
+
+        // Gerar grade de números (1500)
+        const grade = document.getElementById('grade-numeros');
+        const totalNumeros = 1500;
+        for (let i = 1; i <= totalNumeros; i++) {
+            const div = document.createElement('div');
+            div.classList.add('numero');
+            div.innerText = i;
+            if (numerosVendidos.includes(i)) {
+                div.classList.add('vendido');
+            } else {
+                div.classList.add('disponivel');
+                div.onclick = function() {
+                    document.getElementById('num-selecionado').innerText = i;
+                    document.getElementById('form-compra').style.display = 'block';
+                    console.log("Formulário aberto para número: " + i); // Para depuração
+                };
+            }
+            grade.appendChild(div);
+        }
+
+        // Função para abrir WhatsApp
+        function enviarComprovante() {
+            const nome = document.getElementById('nome').value.trim();
+            const whatsapp = document.getElementById('whatsapp').value.trim();
+            const numeroRifa = document.getElementById('num-selecionado').innerText;
+
+            if (!nome || !whatsapp) {
+                alert("Por favor, preencha seu nome e WhatsApp!");
+                return;
+            }
+
+            const mensagem = encodeURIComponent(
+                `Comprovante da rifa dos 3.500 meticais\n` +
+                `Número escolhido: ${numeroRifa}\n` +
+                `Nome: ${nome}\n` +
+                `WhatsApp do comprador: ${whatsapp}\n` +
+                `Valor pago: 50 meticais\n\n` +
+                `Anexo: comprovante de pagamento eMola`
+            );
+
+            const urlWhatsApp = `https://wa.me/258865723901?text=${mensagem}`;
+
+            window.open(urlWhatsApp, '_blank');
+            alert("Redirecionando para o WhatsApp... Envie o comprovante lá!");
+        }
+    </script>
+</body>
+</html>
